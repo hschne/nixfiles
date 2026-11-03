@@ -5,10 +5,12 @@ let
       "34"
       "35"
       "36"
+      "37"
     ];
     buildToolsVersions = [
       "35.0.0"
       "36.0.0"
+      "37.0.0"
     ];
     includeEmulator = true;
     includeSystemImages = true;
