@@ -21,6 +21,9 @@ in
 
   networking.hostName = "rocinante";
 
+  # Allow Spotify Connect discovery on the local Wi-Fi network.
+  networking.firewall.interfaces.wlan0.allowedUDPPorts = [ 5353 ];
+
   services.fwupd.enable = true;
 
   # Keep the personal tailnet separate from the system's ZAR connection.

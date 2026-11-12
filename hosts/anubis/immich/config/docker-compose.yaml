@@ -2,7 +2,7 @@ name: immich
 
 services:
   traefik:
-    image: traefik:v3.7.14
+    image: traefik:v3.7.18
     restart: unless-stopped
     ports:
       - "${IMMICH_TAILSCALE_ADDRESS:?Tailscale address is required}:443:443"
@@ -17,7 +17,7 @@ services:
       - /var/lib/immich/traefik:/certificates
 
   immich-server:
-    image: ghcr.io/immich-app/immich-server:v3.3.3
+    image: ghcr.io/immich-app/immich-server:v3.4.0
     restart: unless-stopped
     env_file:
       - ${COMPOSE_ENV_FILES:?Database environment file is required}
@@ -41,21 +41,26 @@ services:
       disable: false
 
   immich-machine-learning:
-    image: ghcr.io/immich-app/immich-machine-learning:v3.3.3
+    image: ghcr.io/immich-app/immich-machine-learning:v3.4.0
     restart: unless-stopped
+    environment:
+      MACHINE_LEARNING_MODEL_REVISION: v2
     volumes:
       - /var/lib/immich/model-cache:/cache
     healthcheck:
       disable: false
 
   redis:
-    image: docker.io/valkey/valkey:9@sha256:c123e3715db63d06d4ad6964884037aa0d5d4d703939b9929954112889708e1d
+    image: docker.io/valkey/valkey:9.1.3@sha256:3add1a336a920ea54770a001ab6feb3da5fceea96a40373a3a2cd469b815f0b7
     restart: unless-stopped
     healthcheck:
       test: ["CMD-SHELL", "redis-cli ping | grep -q PONG || exit 1"]
 
   database:
-    image: ghcr.io/immich-app/postgres:14-vectorchord0.4.3-pgvectors0.2.0@sha256:bcf63357191b76a916ae5eb93464d65c07511da41e3bf7a8416db519b40b1c23
+    image: anubis-postgres:17.11-vectorchord0.4.3
+    build:
+      context: .
+      dockerfile: postgres.Dockerfile
     restart: unless-stopped
     environment:
       POSTGRES_PASSWORD: ${DB_PASSWORD:?Database password is required}
@@ -63,7 +68,7 @@ services:
       POSTGRES_DB: immich
       POSTGRES_INITDB_ARGS: --data-checksums
     volumes:
-      - /var/lib/immich/postgres:/var/lib/postgresql/data
+      - /var/lib/immich/postgres17:/var/lib/postgresql/data
     shm_size: 128mb
     healthcheck:
       disable: false

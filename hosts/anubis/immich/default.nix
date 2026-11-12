@@ -39,7 +39,7 @@ in
     "d /var/lib/immich/data/library 0700 root root -"
     "d /var/lib/immich/model-cache 0700 root root -"
     # Match the pinned PostgreSQL image's UID/GID so activation preserves database access.
-    "d /var/lib/immich/postgres 0700 999 999 -"
+    "d /var/lib/immich/postgres17 0700 999 999 -"
     "d /var/lib/immich/traefik 0700 root root -"
   ];
 

@@ -86,7 +86,7 @@ in
 
   environment.systemPackages = with pkgs; [
     # Terminal, launcher, file manager, notifications, bar
-    kitty
+    (callPackage ../packages/kitty.nix { })
     walker
     elephant
     nautilus

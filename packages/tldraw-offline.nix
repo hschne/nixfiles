@@ -6,11 +6,11 @@
 
 let
   pname = "tldraw-offline";
-  version = "1.14.0";
+  version = "1.23.1";
 
   src = fetchurl {
     url = "https://github.com/tldraw/tldraw-offline/releases/download/v${version}/tldraw-offline-linux-x86_64.AppImage";
-    hash = "sha256-DyJptrSgoD65t+sS1WFC3Hnqpbg08XL5QAq46V4+1W8=";
+    hash = "sha256-GUmaAHT5f0QjXHv/09D/RHSs4TEsDqlpW5ZcqQYPut8=";
   };
 
   contents = appimageTools.extract {
