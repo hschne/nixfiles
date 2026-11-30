@@ -17,9 +17,12 @@ in
 
   networking.hostName = "anubis";
 
-  users.users.hschne.openssh.authorizedKeys.keys = [
-    "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIJLIlYScFcJcnQBZTI7RVxREIunbZoUsxkPCFFz1l/HP hschne@anubis"
-  ];
+  users.users.hschne = {
+    extraGroups = [ "docker" ];
+    openssh.authorizedKeys.keys = [
+      "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIJLIlYScFcJcnQBZTI7RVxREIunbZoUsxkPCFFz1l/HP hschne@anubis"
+    ];
+  };
 
   security.sudo.wheelNeedsPassword = false;
 

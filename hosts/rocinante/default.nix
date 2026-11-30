@@ -20,9 +20,18 @@ in
   ];
 
   networking.hostName = "rocinante";
+  networking.hosts."127.0.0.1" = [
+    "sakyaresearch.test"
+    "dzongpaliterature.test"
+  ];
 
   # Allow Spotify Connect discovery on the local Wi-Fi network.
   networking.firewall.interfaces.wlan0.allowedUDPPorts = [ 5353 ];
+
+  environment.systemPackages = with pkgs; [
+    proton-vpn
+    transmission_4-gtk
+  ];
 
   services.fwupd.enable = true;
 

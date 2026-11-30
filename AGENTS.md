@@ -2,11 +2,9 @@
 
 ## Deployment
 
-Follow the nixfiles skill's build-and-deploy procedure: build locally and deploy the closure over SSH by default, without synchronizing or pulling the repository on the target. The skill owns activation sequencing, recovery precautions, and user-path verification.
+Follow the nixfiles skill's build-and-deploy procedure: build locally and deploy the closure over SSH by default.
 
-## Rocinante networking
-
-Work and personal Tailscale run simultaneously. For personal-network access, inspect the personal service in `hosts/rocinante/default.nix` before recommending account switching: the default CLI reports the work instance, and the userspace personal instance does not provide ordinary network routing.
+For local activation `nixos-rebuild <action> --flake .#rocinante --elevate run0` when `sudo` requires a password. 
 
 ## Comments
 

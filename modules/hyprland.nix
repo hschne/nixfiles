@@ -64,6 +64,27 @@ in
     };
   };
 
+  # Autologin has no password, so unlock the login keyring with the LUKS
+  # passphrase that systemd-cryptsetup caches in root's kernel keyring.
+  # The keyring password must match the LUKS passphrase.
+  security.pam.services.sddm-autologin.rules.auth =
+    let
+      auth = config.security.pam.services.sddm-autologin.rules.auth;
+    in
+    {
+      systemd_loadkey = {
+        order = auth.permit.order + 10;
+        control = "optional";
+        modulePath = "${config.systemd.package}/lib/security/pam_systemd_loadkey.so";
+      };
+      gnome_keyring = {
+        order = auth.permit.order + 20;
+        control = "optional";
+        modulePath = "${pkgs.gnome-keyring}/lib/security/pam_gnome_keyring.so";
+      };
+    };
+  systemd.services.display-manager.serviceConfig.KeyringMode = "inherit";
+
   # Hint Electron/Chromium apps to use Wayland.
   environment.sessionVariables.NIXOS_OZONE_WL = "1";
 
