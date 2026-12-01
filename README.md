@@ -9,6 +9,16 @@ sudo nixos-rebuild switch --flake .#<host>
 nix build .#installer-iso
 ```
 
+## Dotfiles
+
+With GitHub SSH access already configured, adopt the private setup repository as the normal user:
+
+```bash
+MISE_HISTORY_SYNC=manual mise bootstrap --adopt 'git@github.com:hschne/dotfiles.git?ref=main'
+```
+
+On Anubis, also set `DOTFILES_BOOTSTRAP_PROFILE=server` to skip desktop-only setup tasks. Both hosts install the same mise tool catalog. Keep any host-specific SSH identities in `~/.ssh/config.local`, and restore the fnox age identity separately.
+
 ## Operations
 
 - Immich: https://photos.schnedlitz.family. Manage originals through Immich, not through Syncthing or a file manager; its database tracks those files.
@@ -19,14 +29,6 @@ nix build .#installer-iso
 - Retention counts are not storage quotas. Budget for unique data growth, retained deleted/changed files, and pruning workspace. Hetzner's separate Storage Box snapshot plan also consumes its quota; keep it small rather than duplicating Restic's full history.
 - Anubis's interface and addresses are defined in `hosts/anubis/network.nix`. Its router DHCP reservation and TCP 443 forwarding are outside Nix; preserve them when replacing or resetting the router.
 - Diskstation runs DSM, outside the flake. Its recorded `syncthing.service` is installed manually as `/etc/systemd/system/anubis-syncthing.service`.
-
-## Anubis agent access
-
-Paseo is managed by `paseo.service`, runs as `hschne`, and listens only on Anubis's personal Tailscale address on port 6767. The hosted relay is disabled. Connect Razorback through Paseo's **Add host → Direct connection**, with SSL off; Tailscale encrypts the connection. Rocinante's personal tailnet uses userspace networking, so use its SOCKS proxy or a local forward rather than an ordinary TCP connection.
-
-Bootstrap the user environment with `YADM_BOOTSTRAP_PROFILE=server yadm bootstrap` after cloning dotfiles. Provider logins, Paseo's password hash, and session history are runtime state, not Nix or dotfiles inputs. Paseo remains stopped until `~/.paseo/config.json` exists and contains a bcrypt password hash. As `hschne`, run `paseo daemon set-password`, then `sudo systemctl start paseo`. Restart through systemd, not `paseo daemon start` or `paseo daemon restart`.
-
-Nix owns the listener, disabled relay and service environment. Keep mutable settings in `~/.paseo/config.json`; setting `services.paseo.settings` would replace that file on every service start. Access to Paseo grants control over agents running with `hschne`'s filesystem access and sudo rights; use a unique password and restrict tailnet grants accordingly.
 
 ## Secret recovery
 

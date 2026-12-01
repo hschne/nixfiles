@@ -95,7 +95,6 @@
     starship
     tmux
     util-linux
-    yadm
     zinit
 
     # CLI tooling
