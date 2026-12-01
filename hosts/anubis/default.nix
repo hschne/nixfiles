@@ -25,6 +25,9 @@ in
 
   security.sudo.wheelNeedsPassword = false;
 
+  # Secret Service provider for pass-cli.
+  services.gnome.gnome-keyring.enable = true;
+
   systemd.services.syncthing = {
     wants = [ "tailscale-online.target" ];
     after = [ "tailscale-online.target" ];
