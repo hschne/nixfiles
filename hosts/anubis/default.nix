@@ -1,4 +1,4 @@
-{ ... }:
+{ pkgs, ... }:
 let
   network = import ./network.nix;
 in
@@ -15,6 +15,8 @@ in
   ];
 
   networking.hostName = "anubis";
+
+  environment.systemPackages = [ pkgs.devenv ];
 
   users.users.hschne = {
     extraGroups = [ "docker" ];

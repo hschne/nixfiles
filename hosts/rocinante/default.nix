@@ -29,6 +29,7 @@ in
   networking.firewall.interfaces.wlan0.allowedUDPPorts = [ 5353 ];
 
   environment.systemPackages = with pkgs; [
+    devenv
     proton-vpn
     transmission_4-gtk
   ];

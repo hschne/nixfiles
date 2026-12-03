@@ -117,7 +117,6 @@
     httpie
     jq
     lazygit
-    mise
     p7zip
     proton-pass-cli
     ripgrep
