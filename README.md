@@ -11,13 +11,15 @@ nix build .#installer-iso
 
 ## Dotfiles
 
-With GitHub SSH access already configured, adopt the private setup repository as the normal user:
+NixOS Anywhere provisions a GitHub SSH key for the first setup. Use that key to load the private dotfiles as your normal user:
 
 ```bash
 MISE_HISTORY_SYNC=manual mise bootstrap --adopt 'git@github.com:hschne/dotfiles.git?ref=main'
 ```
 
-On Anubis, also set `DOTFILES_BOOTSTRAP_PROFILE=server` to skip desktop-only setup tasks. Both hosts install the same mise tool catalog. Keep any host-specific SSH identities in `~/.ssh/config.local`, and restore the fnox age identity separately.
+On a workstation, run `mise run ssh-setup` after bootstrap. It signs in to Proton Pass if needed, checks the agent keys, and tests GitHub access. It switches GitHub to the agent only after the checks pass. See the [dotfiles README](https://github.com/hschne/dotfiles/blob/main/README.md).
+
+On Anubis, set `DOTFILES_BOOTSTRAP_PROFILE=server` for bootstrap. Skip `ssh-setup` and keep the provisioned GitHub key. Backups use agenix. Restore the fnox age key separately.
 
 ## Operations
 
