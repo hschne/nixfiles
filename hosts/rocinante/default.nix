@@ -1,11 +1,10 @@
-{ pkgs, ... }:
-let
-  anubisNetwork = import ../anubis/network.nix;
-in
+{ lib, pkgs, ... }:
 {
   imports = [
     ./hardware-configuration.nix
     ../../modules/common.nix
+    ../../modules/host-metrics.nix
+    ../../modules/tailnet-access.nix
     ../../modules/syncthing.nix
     ../../modules/desktop.nix
     ../../modules/hyprland.nix
@@ -18,6 +17,10 @@ in
     ../../modules/android.nix
     ../../modules/wifi.nix
   ];
+
+  services.tailnet-access.configFile = ./tailnets.yaml;
+  services.tailscale.enable = lib.mkForce false;
+  networking.firewall.trustedInterfaces = lib.mkForce [ "lo" ];
 
   networking.hostName = "rocinante";
   networking.hosts."127.0.0.1" = [
@@ -36,38 +39,9 @@ in
 
   services.fwupd.enable = true;
 
-  # Keep the personal tailnet separate from the system's ZAR connection.
-  systemd.services.tailscale-personal = {
-    description = "Personal Tailscale connection";
-    wantedBy = [ "multi-user.target" ];
-    wants = [ "network-online.target" ];
-    after = [ "network-online.target" ];
-    serviceConfig = {
-      ExecStart = "${pkgs.tailscale}/bin/tailscaled --tun=userspace-networking --statedir=/var/lib/tailscale-personal --socket=/run/tailscale-personal/tailscaled.sock --port=41642 --socks5-server=127.0.0.1:1081";
-      StateDirectory = "tailscale-personal";
-      StateDirectoryMode = "0700";
-      RuntimeDirectory = "tailscale-personal";
-      Restart = "on-failure";
-      RestartSec = 5;
-    };
-  };
-
-  # Forward the Syncthing GUI through the personal tailnet on loopback only.
-  systemd.services.anubis-syncthing-gui = {
-    description = "Local access to anubis Syncthing GUI";
-    wantedBy = [ "multi-user.target" ];
-    requires = [ "tailscale-personal.service" ];
-    after = [ "tailscale-personal.service" ];
-    serviceConfig = {
-      User = "hschne";
-      ExecStart = ''${pkgs.socat}/bin/socat TCP4-LISTEN:18384,bind=127.0.0.1,reuseaddr,fork "EXEC:${pkgs.tailscale}/bin/tailscale --socket=/run/tailscale-personal/tailscaled.sock nc ${anubisNetwork.tailscaleAddress} 8384"'';
-      Restart = "on-failure";
-      RestartSec = 5;
-      NoNewPrivileges = true;
-      PrivateTmp = true;
-      ProtectSystem = "strict";
-      ProtectHome = true;
-    };
+  systemd.services.opentelemetry-collector = {
+    wants = [ "hydrascale.service" ];
+    after = [ "hydrascale.service" ];
   };
 
   services.syncthing.settings.devices."Anubis" = {

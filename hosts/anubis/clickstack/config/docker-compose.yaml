@@ -1,0 +1,79 @@
+name: clickstack
+
+services:
+  hyperdx:
+    image: docker.clickhouse.com/clickhouse/clickstack:2.47.0
+    restart: unless-stopped
+    environment:
+      FRONTEND_URL: https://clickstack.hansschnedlitz.com
+      HYPERDX_APP_URL: https://clickstack.hansschnedlitz.com
+      HYPERDX_APP_PORT: 8080
+      HYPERDX_API_PORT: 8000
+      OPAMP_PORT: 4320
+      SERVER_URL: http://127.0.0.1:8000
+      MONGO_URI: mongodb://hyperdx:${MONGO_PASSWORD:?}@mongodb:27017/hyperdx?authSource=admin
+      EXPRESS_SESSION_SECRET: ${EXPRESS_SESSION_SECRET:?}
+      USAGE_STATS_ENABLED: 'false'
+      DEFAULT_CONNECTIONS: >-
+        [{"name":"Anubis","host":"http://clickhouse:8123","username":"default","password":"${CLICKHOUSE_PASSWORD:?}"}]
+    networks:
+      default: {}
+      proxy:
+        aliases: [clickstack-ui]
+    depends_on:
+      clickhouse:
+        condition: service_healthy
+      mongodb:
+        condition: service_healthy
+
+  collector:
+    image: docker.clickhouse.com/clickhouse/clickstack-otel-collector:2.47.0
+    restart: unless-stopped
+    environment:
+      CLICKHOUSE_ENDPOINT: tcp://clickhouse:9000?dial_timeout=10s
+      CLICKHOUSE_USER: default
+      CLICKHOUSE_PASSWORD: ${CLICKHOUSE_PASSWORD:?}
+      HYPERDX_OTEL_EXPORTER_CLICKHOUSE_DATABASE: default
+      HYPERDX_OTEL_EXPORTER_CREATE_LEGACY_SCHEMA: 'true'
+      OPAMP_SERVER_URL: http://hyperdx:4320
+    networks:
+      default: {}
+      proxy:
+        aliases: [clickstack-collector]
+    depends_on:
+      clickhouse:
+        condition: service_healthy
+      hyperdx:
+        condition: service_started
+
+  clickhouse:
+    image: clickhouse/clickhouse-server:26.10.3.7-alpine
+    restart: unless-stopped
+    environment:
+      CLICKHOUSE_PASSWORD: ${CLICKHOUSE_PASSWORD:?}
+    volumes:
+      - /var/lib/clickstack/clickhouse:/var/lib/clickhouse
+    healthcheck:
+      test: [CMD-SHELL, 'clickhouse-client --password "$$CLICKHOUSE_PASSWORD" --query "SELECT 1"']
+      start_period: 30s
+      interval: 10s
+      timeout: 5s
+
+  mongodb:
+    image: mongo:8.0@sha256:9441accde1ef1963cd2c03f8b375d0e68fd0eec1ee087fb5735a4a688023e4f4
+    restart: unless-stopped
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: hyperdx
+      MONGO_INITDB_ROOT_PASSWORD: ${MONGO_PASSWORD:?}
+    volumes:
+      - /var/lib/clickstack/mongodb:/data/db
+    healthcheck:
+      test: [CMD-SHELL, 'mongosh --quiet --norc -u "$$MONGO_INITDB_ROOT_USERNAME" -p "$$MONGO_INITDB_ROOT_PASSWORD" --authenticationDatabase admin --eval "db.adminCommand({ping: 1})"']
+      start_period: 30s
+      interval: 10s
+      timeout: 5s
+
+networks:
+  proxy:
+    external: true
+    name: anubis-proxy

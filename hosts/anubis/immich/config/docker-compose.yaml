@@ -1,24 +1,10 @@
 name: immich
 
 services:
-  traefik:
-    image: traefik:v3.7.18
-    restart: unless-stopped
-    ports:
-      - "${IMMICH_TAILSCALE_ADDRESS:?Tailscale address is required}:443:443"
-      - "${IMMICH_LAN_ADDRESS:?LAN address is required}:443:443"
-    environment:
-      CF_DNS_API_TOKEN_FILE: /run/secrets/cloudflare_token
-    secrets:
-      - cloudflare_token
-    volumes:
-      - ./traefik.toml:/etc/traefik/traefik.toml:ro
-      - ./routes.toml:/etc/traefik/routes.toml:ro
-      - /var/lib/immich/traefik:/certificates
-
   immich-server:
     image: ghcr.io/immich-app/immich-server:v3.4.0
     restart: unless-stopped
+    networks: [default, proxy]
     env_file:
       - ${COMPOSE_ENV_FILES:?Database environment file is required}
     environment:
@@ -73,6 +59,7 @@ services:
     healthcheck:
       disable: false
 
-secrets:
-  cloudflare_token:
-    file: ${CLOUDFLARE_TOKEN_FILE:?Cloudflare token file is required}
+networks:
+  proxy:
+    external: true
+    name: anubis-proxy

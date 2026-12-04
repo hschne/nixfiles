@@ -9,10 +9,23 @@ in
     ./secrets
     ./alerts
     ../../modules/common.nix
+    ../../modules/host-metrics.nix
     ../../modules/syncthing.nix
+    ./traefik
+    ./clickstack
     ./immich
     ./backups
   ];
+
+  anubis.traefik.routes = {
+    immich = ./immich/config/routes.toml;
+    clickstack = ./clickstack/config/routes.toml;
+  };
+
+  virtualisation.docker = {
+    enable = true;
+    enableOnBoot = true;
+  };
 
   networking.hostName = "anubis";
 

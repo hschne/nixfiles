@@ -21,6 +21,8 @@ On Anubis, also set `DOTFILES_BOOTSTRAP_PROFILE=server` to skip desktop-only set
 
 ## Operations
 
+- ClickStack (personal tailnet): UI at https://clickstack.hansschnedlitz.com; send OTLP/HTTP to `https://otlp.schnedlitz.family:8443` with `authorization=<key>` from **Team Settings → API Keys**. The UI login is in Proton Pass → Personal → **Anubis ClickStack**. State lives under `/var/lib/clickstack` and is not backed up; the 30-day telemetry TTL is not a disk quota.
+- Host metrics: Anubis and Rocinante use `modules/host-metrics.yaml` and the agenix `clickstack-publisher-env` secret. Canterbury runs `otelcol-contrib.service` with a copy at `/etc/otelcol-contrib/collector.yaml` and its key in `/etc/otelcol-contrib/ingest.env`. Update both credential locations when rotating the ClickStack ingestion key.
 - Immich: https://photos.schnedlitz.family. Manage originals through Immich, not through Syncthing or a file manager; its database tracks those files.
 - PostgreSQL uses `hosts/anubis/immich/config/postgres.Dockerfile`: a current official PostgreSQL base plus matching Immich vector extensions, because Immich's bundled database image lags PostgreSQL security releases. Update the base version/digest and Compose image tag together; keep the extensions compatible. Major upgrades require a stopped-writer SQL dump/restore into a new data directory, not an image swap over the old cluster.
 - The active PostgreSQL cluster is `/var/lib/immich/postgres17`. The old `/var/lib/immich/postgres` cluster is retained for cutover recovery only; rolling back NixOS to it after new writes would lose those writes. Use a verified backup for later recovery.
@@ -45,6 +47,6 @@ Remove the exported identity after use. Keep its recovery copy independent of An
 
 Before first activation on a replacement machine, provision its SSH host identity or generate a new one and rekey. Restore Tailscale state or authenticate the replacement node; restore Syncthing's identity before starting synchronization, or explicitly reauthorize the new device.
 
-Immich's existing database credential and the Cloudflare DNS token are also managed by agenix. The token serves Traefik's DNS challenge and dynamic DNS, not Immich itself. Preserve the matching database credential when reusing a physical PostgreSQL data directory.
+Immich's existing database credential and the Cloudflare DNS token are also managed by agenix. The token serves Traefik's DNS challenge and Immich's dynamic DNS. Traefik certificates live in `/var/lib/traefik`. Preserve the matching database credential when reusing a physical PostgreSQL data directory.
 
 NAS accounts, authorized keys, and repository directories are external provisioning prerequisites. When changing a backup endpoint, verify its SSH identity and update `known_hosts` too.

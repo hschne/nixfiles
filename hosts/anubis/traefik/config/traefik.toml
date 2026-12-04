@@ -6,8 +6,19 @@
   writeTimeout = "1800s"
   idleTimeout = "1800s"
 
+[entryPoints.tailnet]
+  address = ":9443"
+
+[entryPoints.tailnet.transport.respondingTimeouts]
+  readTimeout = "1800s"
+  writeTimeout = "1800s"
+  idleTimeout = "1800s"
+
+[entryPoints.tailnet-alt]
+  address = ":8443"
+
 [providers.file]
-  filename = "/etc/traefik/routes.toml"
+  directory = "/etc/traefik/routes"
   watch = true
 
 [certificatesResolvers.cloudflare.acme]

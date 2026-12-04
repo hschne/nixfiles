@@ -1,0 +1,17 @@
+[http.routers.clickstack-ui]
+  entryPoints = ["tailnet"]
+  rule = "Host(`clickstack.hansschnedlitz.com`)"
+  service = "clickstack-ui"
+  tls.certResolver = "cloudflare"
+
+[http.routers.clickstack-otlp]
+  entryPoints = ["tailnet-alt"]
+  rule = "Host(`otlp.schnedlitz.family`) && Method(`POST`) && (Path(`/v1/logs`) || Path(`/v1/metrics`) || Path(`/v1/traces`))"
+  service = "clickstack-otlp"
+  tls.certResolver = "cloudflare"
+
+[[http.services.clickstack-ui.loadBalancer.servers]]
+  url = "http://clickstack-ui:8080"
+
+[[http.services.clickstack-otlp.loadBalancer.servers]]
+  url = "http://clickstack-collector:4318"

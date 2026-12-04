@@ -42,8 +42,8 @@ in
       paths = [
         "/var/lib/immich/data"
         secrets.immich-database-env.path
-        secrets.immich-cloudflare-token.path
-        "/var/lib/immich/traefik"
+        secrets.traefik-cloudflare-token.path
+        "/var/lib/traefik"
         "/var/lib/anubis-backup/immich.sql"
       ];
       extraBackupArgs = [ "--tag immich" ];

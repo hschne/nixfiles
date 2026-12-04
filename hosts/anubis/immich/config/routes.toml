@@ -1,6 +1,6 @@
 [http.routers.immich]
   rule = "Host(`photos.schnedlitz.family`)"
-  entryPoints = ["websecure"]
+  entryPoints = ["websecure", "tailnet"]
   service = "immich"
 
 [http.routers.immich.tls]

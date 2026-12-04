@@ -52,6 +52,7 @@
         rocinante = nixpkgs.lib.nixosSystem {
           inherit system;
           modules = [
+            agenix.nixosModules.default
             ./hosts/rocinante
             {
               # Keep the packaged wrapper while using the multi-client inlay-hint fix.

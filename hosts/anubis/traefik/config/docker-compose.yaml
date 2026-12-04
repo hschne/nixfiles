@@ -1,0 +1,28 @@
+name: traefik
+
+services:
+  traefik:
+    image: traefik:v3.7.18
+    restart: unless-stopped
+    ports:
+      - "${LAN_ADDRESS:?}:443:443"
+      - "${TAILSCALE_ADDRESS:?}:443:9443"
+      - "${TAILSCALE_ADDRESS:?}:8443:8443"
+    environment:
+      CF_DNS_API_TOKEN_FILE: /run/secrets/cloudflare_token
+    secrets:
+      - cloudflare_token
+    volumes:
+      - ./traefik.toml:/etc/traefik/traefik.toml:ro
+      - ${TRAEFIK_ROUTES:?}:/etc/traefik/routes:ro
+      - /var/lib/traefik:/certificates
+    networks: [proxy]
+
+secrets:
+  cloudflare_token:
+    file: ${CLOUDFLARE_TOKEN_FILE:?}
+
+networks:
+  proxy:
+    external: true
+    name: anubis-proxy

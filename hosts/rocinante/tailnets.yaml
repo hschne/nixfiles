@@ -1,0 +1,28 @@
+version: 2
+route_table: 53
+
+tailnets:
+  - id: personal
+    host_access: true
+
+  - id: zar
+    host_access: true
+
+host_dns:
+  mode: resolved
+
+console:
+  enabled: true
+  bind_address: "127.0.0.1:9443"
+
+access:
+  mode: enforce
+  rules:
+    - from: host
+      to: personal
+    - from: personal
+      to: internet
+    - from: host
+      to: zar
+    - from: zar
+      to: internet

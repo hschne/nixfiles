@@ -1,0 +1,41 @@
+receivers:
+  host_metrics:
+    collection_interval: 60s
+    scrapers:
+      cpu:
+        metrics:
+          system.cpu.utilization:
+            enabled: true
+      load: {}
+      memory:
+        metrics:
+          system.memory.utilization:
+            enabled: true
+      paging: {}
+      filesystem:
+        exclude_fs_types:
+          match_type: strict
+          fs_types: [tmpfs, devtmpfs, overlay, squashfs]
+      disk: {}
+      network: {}
+
+processors:
+  resource/host:
+    attributes:
+      - key: host.name
+        value: ${env:HOST_NAME:-validation}
+        action: upsert
+  batch: {}
+
+exporters:
+  otlp_http/clickstack:
+    endpoint: https://otlp.schnedlitz.family:8443
+    headers:
+      authorization: ${env:CLICKSTACK_INGESTION_KEY:-validation}
+
+service:
+  pipelines:
+    metrics:
+      receivers: [host_metrics]
+      processors: [resource/host, batch]
+      exporters: [otlp_http/clickstack]

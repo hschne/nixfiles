@@ -7,21 +7,13 @@
 let
   configDir = ./config;
   compose = import ./compose.nix { inherit config pkgs; };
-  network = import ../network.nix;
 in
 {
-  virtualisation.docker = {
-    enable = true;
-    enableOnBoot = true;
-  };
-
   environment.systemPackages = [ compose ];
-
-  networking.firewall.interfaces.${network.lanInterface}.allowedTCPPorts = [ 443 ];
 
   services.cloudflare-dyndns = {
     enable = true;
-    apiTokenFile = config.age.secrets.immich-cloudflare-token.path;
+    apiTokenFile = config.age.secrets.traefik-cloudflare-token.path;
     domains = [ "photos.schnedlitz.family" ];
     ipv4 = true;
     ipv6 = false;
@@ -30,7 +22,7 @@ in
   };
 
   systemd.services.cloudflare-dyndns.restartTriggers = [
-    config.age.secrets.immich-cloudflare-token.file
+    config.age.secrets.traefik-cloudflare-token.file
   ];
 
   systemd.tmpfiles.rules = [
@@ -40,26 +32,28 @@ in
     "d /var/lib/immich/model-cache 0700 root root -"
     # Match the pinned PostgreSQL image's UID/GID so activation preserves database access.
     "d /var/lib/immich/postgres17 0700 999 999 -"
-    "d /var/lib/immich/traefik 0700 root root -"
   ];
 
   systemd.services.immich = {
-    description = "Immich and HTTPS proxy";
+    description = "Immich";
     wantedBy = [ "multi-user.target" ];
     wants = [
       "network-online.target"
       "tailscale-online.target"
     ];
-    requires = [ "docker.service" ];
+    requires = [
+      "docker.service"
+      "anubis-proxy-network.service"
+    ];
     after = [
       "docker.service"
+      "anubis-proxy-network.service"
       "network-online.target"
       "tailscale-online.target"
       "systemd-tmpfiles-setup.service"
     ];
     restartTriggers = [
       configDir
-      config.age.secrets.immich-cloudflare-token.file
       config.age.secrets.immich-database-env.file
     ];
 
