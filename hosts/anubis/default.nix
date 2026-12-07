@@ -29,10 +29,14 @@ in
 
   networking.hostName = "anubis";
 
-  environment.systemPackages = [ pkgs.devenv ];
+  environment.systemPackages = with pkgs; [
+    chromium
+    devenv
+  ];
 
   users.users.hschne = {
     extraGroups = [ "docker" ];
+    linger = true;
     openssh.authorizedKeys.keys = [
       "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIJLIlYScFcJcnQBZTI7RVxREIunbZoUsxkPCFFz1l/HP hschne@anubis"
     ];
