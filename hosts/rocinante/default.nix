@@ -3,6 +3,7 @@
   imports = [
     ./hardware-configuration.nix
     ../../modules/common.nix
+    ../../modules/sakya.nix
     ../../modules/host-metrics.nix
     ../../modules/tailnet-access.nix
     ../../modules/syncthing.nix
@@ -23,10 +24,6 @@
   networking.firewall.trustedInterfaces = lib.mkForce [ "lo" ];
 
   networking.hostName = "rocinante";
-  networking.hosts."127.0.0.1" = [
-    "sakyaresearch.test"
-    "dzongpaliterature.test"
-  ];
 
   # Allow Spotify Connect discovery on the local Wi-Fi network.
   networking.firewall.interfaces.wlan0.allowedUDPPorts = [ 5353 ];

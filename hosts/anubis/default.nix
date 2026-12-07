@@ -9,6 +9,7 @@ in
     ./secrets
     ./alerts
     ../../modules/common.nix
+    ../../modules/sakya.nix
     ../../modules/host-metrics.nix
     ../../modules/syncthing.nix
     ./traefik
