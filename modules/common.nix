@@ -63,6 +63,9 @@
   programs.zsh.enableGlobalCompInit = false;
   users.defaultUserShell = pkgs.zsh;
 
+  # Personal scripts live in ~/.local/bin so programs started without a shell find them.
+  environment.localBinInPath = true;
+
   environment.sessionVariables = {
     ZI_BIN_DIR = "${pkgs.zinit}";
 
