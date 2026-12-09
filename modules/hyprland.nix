@@ -1,4 +1,4 @@
-{ config, pkgs, ... }:
+{ config, lib, pkgs, ... }:
 let
   sddmTheme = pkgs.sddm-astronaut.override {
     embeddedTheme = "purple_leaves";
@@ -94,10 +94,8 @@ in
     wantedBy = [ "graphical-session.target" ];
     partOf = [ "graphical-session.target" ];
     after = [ "graphical-session.target" ];
-    path = [
-      "/run/wrappers"
-      config.system.path
-    ];
+    # Apps launched from Walker inherit this, so keep the session PATH instead of a unit PATH.
+    environment.PATH = lib.mkForce null;
     serviceConfig = {
       ExecStart = "${pkgs.elephant}/bin/elephant";
       Restart = "on-failure";
