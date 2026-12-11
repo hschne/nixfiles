@@ -29,7 +29,7 @@ processors:
 
 exporters:
   otlp_http/clickstack:
-    endpoint: https://otlp.schnedlitz.family:8443
+    endpoint: https://clickstack.hansschnedlitz.com:8443
     headers:
       authorization: ${env:CLICKSTACK_INGESTION_KEY:-validation}
 

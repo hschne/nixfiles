@@ -1,12 +1,17 @@
 { config, pkgs, ... }:
 let
+  network = import ../network.nix;
   compose = "${pkgs.docker-compose}/bin/docker-compose -f ${./config}/docker-compose.yaml";
   secret = config.age.secrets.clickstack-env;
 in
 {
+  networking.hosts.${network.personalTailnetHostAddress or network.tailscaleAddress} = [
+    "clickstack.hansschnedlitz.com"
+  ];
+
   systemd.tmpfiles.rules = [
     "d /var/lib/clickstack 0700 root root -"
-    "d /var/lib/clickstack/clickhouse 0700 root root -"
+    "d /var/lib/clickstack/clickhouse 0700 101 101 -"
     "d /var/lib/clickstack/mongodb 0700 root root -"
   ];
 
